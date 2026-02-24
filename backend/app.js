@@ -81,6 +81,24 @@ app.post("/api/orders", (req, res) => {
 app.get("/api/orders/:id", (req, res) => {
   const order = orders.find((o) => o.id === req.params.id);
   if (!order) return res.status(404).json({ error: "Order not found" });
+
+  const created = Date.parse(order.createdAt);
+  const elapsedSec = (Date.now() - created) / 1000;
+
+  // Progression timings:
+  // 0-10s: Order Received
+  // 10-25s: Preparing
+  // 25-45s: Out for Delivery
+  // 45s+: Delivered
+  let computedStatus = "Order Received";
+  if (elapsedSec >= 45) computedStatus = "Delivered";
+  else if (elapsedSec >= 25) computedStatus = "Out for Delivery";
+  else if (elapsedSec >= 10) computedStatus = "Preparing";
+
+  if (order.status !== computedStatus) {
+    order.status = computedStatus;
+  }
+
   res.json(order);
 });
 

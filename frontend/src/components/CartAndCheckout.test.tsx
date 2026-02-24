@@ -16,7 +16,7 @@ vi.mock("../store/axios", () => ({
 
 const renderWithRedux = (preloadedState: any) => {
   const store = configureStore({
-    reducer: { cart: cartReducer },
+    reducer: cartReducer,
     preloadedState,
   });
   return render(
